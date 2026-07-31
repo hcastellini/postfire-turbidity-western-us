@@ -1,0 +1,4 @@
+Model,Target,Algorithm,Validation,Key Metrics
+Model B — Levels,Daily turbidity / DOC,Random Forest,Leave-watersheds-out (GroupKFold),"Turb R²(log)=0.45, ρ=0.67"
+Model A — Baseline,Per-site turbidity residual,RF baseline + 95th-pct threshold,Within-site (pre-fire baseline),Median effect ×0.99
+Spike Classifier,Spike day (yes / no),HistGradientBoosting,Leave-watersheds-out (GroupKFold),AUC 0.57 → 0.71 (+0.14)

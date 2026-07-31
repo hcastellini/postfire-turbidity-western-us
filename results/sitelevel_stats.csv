@@ -1,0 +1,16 @@
+metric,value
+n_sites,23.0
+pooled_baseline_pct,5.028772156871808
+pooled_0_1yr_pct,25.834199284147324
+pooled_0_2yr_pct,23.415147774308327
+persite_median_0_2yr_pct,16.63286004056795
+persite_iqr_lo_pct,10.39182231439837
+persite_iqr_hi_pct,25.23456111914889
+sites_increased,23.0
+sites_clear,19.0
+sites_above_5pct,23.0
+mean_increase_pts,14.522015724249677
+increase_ci_lo_pts,9.678186444533125
+increase_ci_hi_pts,19.80713452217887
+wilcoxon_p,1.1920928955078125e-07
+sign_p,1.1920928955078125e-07

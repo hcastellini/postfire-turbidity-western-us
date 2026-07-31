@@ -1,0 +1,13 @@
+# ============================================================================
+# ADOPTED (single-pipeline) Model B numbers — regenerated locally by
+# Code/regen_modelB_oof.py so the headline and the with/without-fire sensitivity
+# come from the SAME run (identical n; the 0.436/0.279 below were an earlier Colab
+# run that differed only by CV fold ordering — superseded, kept for provenance):
+#   turbidity  R2(log)=0.451  Spearman=0.669   (n=33,387, 276 watersheds)
+#   doc        R2(log)=0.294  Spearman=0.578   (n=5,743, 150 watersheds)
+#   with/without fire (turbidity): no-fire 0.454 -> +fire 0.451  (Delta ~0.00)
+# ============================================================================
+[turbidity] n=33387 watersheds=276 R2_log1p=0.436 Spearman=0.662 RMSE_orig=2.09e+03 beats_baseline=True
+[turbidity] top: PPTAVG_BASIN, basin_area_km2, Q_anom, FORESTNLCD06, DRAIN_SQKM, GRASSNLCD06
+[doc] n=5743 watersheds=150 R2_log1p=0.279 Spearman=0.558 RMSE_orig=2.86 beats_baseline=True
+[doc] top: PPTAVG_BASIN, SLOPE_PCT, TOPWET, GRASSNLCD06, ELEV_MEAN_M_BASIN, Q_anom

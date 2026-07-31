@@ -1,0 +1,8 @@
+Dataset / Product,Variables,Source,Resolution,Period
+USGS Water Quality,"Turbidity (63680), fDOM (32295)",USGS NWIS,"Daily, per gage",2005–2024
+USGS Streamflow,Discharge (00060),USGS NWIS,Daily,2004–2024
+Burn Severity,"dNBR classes, fire perimeters",MTBS,30 m; per fire,2005–2024
+Daily Climate,"Precipitation, air temperature",PRISM,"4 km, daily",2004–2024
+Vegetation Recovery,NDVI,MODIS MOD13Q1,"250 m, 16-day",2004–2024
+Watershed Attributes,"Elevation, slope, soils, land cover, baseflow",USGS GAGES-II,"Static, per basin",—
+Watershed Boundaries,Basin polygons,USGS GAGES-II,Static,—

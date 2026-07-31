@@ -1,0 +1,13 @@
+# ============================================================================
+# SUPERSEDED — DO NOT QUOTE THESE NUMBERS IN THE PAPER.
+# These are the ORIGINAL Step-19 classifier metrics, run with a different spike
+# definition (training-set spike prevalence 0.122, not the per-site 5% baseline).
+# The AUTHORITATIVE classifier numbers used by every figure and table are in
+#   Outputs/paper_figs/classifier_stats.csv  ->  AUC 0.568 -> 0.710 (+0.142),
+# i.e. 0.57 -> 0.71 (+0.14). See make_figs56_hgb.py.
+# Kept only for provenance of the original run.
+# ============================================================================
+spike base rate=0.122
+AUC setting+flow=0.564 PR=0.159
+AUC +fire=0.714 PR=0.250 lift=+0.151
+top: days_since_fire, discharge_cfs, Q_ma7, Q_anom, doy_sin, cum_ppt_30

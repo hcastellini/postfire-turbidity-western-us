@@ -1,0 +1,50 @@
+Group,Code,Description,Units,Source
+Streamflow,Q_Mean,Mean daily streamflow,cfs,USGS 00060
+Streamflow,Q_MA3,3-day moving-average streamflow,cfs,Derived
+Streamflow,Q_MA7,7-day moving-average streamflow,cfs,Derived
+Streamflow,Q_Anom,Streamflow anomaly vs. pre-fire median,ratio,Derived
+Streamflow,Q_Log,Log-transformed streamflow,log cfs,Derived
+Precipitation,PPT,Daily precipitation,mm,PRISM
+Precipitation,CUM1_Ppt,"Antecedent cumulative precipitation, 1 day",mm,PRISM
+Precipitation,CUM3_Ppt,"Antecedent cumulative precipitation, 3 days",mm,PRISM
+Precipitation,CUM7_Ppt,"Antecedent cumulative precipitation, 7 days",mm,PRISM
+Precipitation,CUM14_Ppt,"Antecedent cumulative precipitation, 14 days",mm,PRISM
+Precipitation,CUM30_Ppt,"Antecedent cumulative precipitation, 30 days",mm,PRISM
+Air Temperature,Tmean,Mean daily air temperature,°C,PRISM
+Air Temperature,Tmean_MA3,3-day moving-average mean temperature,°C,Derived
+Air Temperature,Tmean_MA7,7-day moving-average mean temperature,°C,Derived
+Air Temperature,Tmax,Maximum daily air temperature,°C,PRISM
+Season,Month,Calendar month,1–12,Date
+Season,DOY_Sin,Sine of day-of-year (seasonality),unitless,Date
+Season,DOY_Cos,Cosine of day-of-year (seasonality),unitless,Date
+Watershed Setting (static),Drain_Area,Gage drainage area,km²,GAGES-II
+Watershed Setting (static),Basin_Area,Contributing basin area,km²,GAGES-II
+Watershed Setting (static),Elev_Mean,Mean basin elevation,m,GAGES-II
+Watershed Setting (static),Slope_Pct,Mean basin slope,%,GAGES-II
+Watershed Setting (static),Relief_Ratio,Basin relief ratio,unitless,GAGES-II
+Watershed Setting (static),K_Factor,Soil erodibility (USLE K-factor),unitless,GAGES-II
+Watershed Setting (static),Soil_AWC,Soil available water capacity,unitless,GAGES-II
+Watershed Setting (static),Soil_Perm,Soil permeability,in/hr,GAGES-II
+Watershed Setting (static),Clay_Pct,Soil clay content,%,GAGES-II
+Watershed Setting (static),Sand_Pct,Soil sand content,%,GAGES-II
+Watershed Setting (static),PPT_Avg,Mean annual precipitation,cm,GAGES-II
+Watershed Setting (static),Temp_Avg,Mean annual air temperature,°C,GAGES-II
+Watershed Setting (static),Snow_Pct,Precipitation falling as snow,%,GAGES-II
+Watershed Setting (static),BFI,Baseflow index,%,GAGES-II
+Watershed Setting (static),Topo_Wet,Topographic wetness index,unitless,GAGES-II
+Watershed Setting (static),Forest_Pct,Forest land cover,%,NLCD 2006
+Watershed Setting (static),Shrub_Pct,Shrub land cover,%,NLCD 2006
+Watershed Setting (static),Grass_Pct,Grassland land cover,%,NLCD 2006
+Watershed Setting (static),Is_Outlet,Gage located at basin outlet (flag),0/1,Derived
+Fire & Burn Severity,Days_Since_Fire,Days since most recent fire,days,Derived
+Fire & Burn Severity,Post_Fire,Post-fire period (flag),0/1,Derived
+Fire & Burn Severity,Fire_Size,Fire burned-area size,acres,MTBS
+Fire & Burn Severity,Pct_Burn,Watershed area burned (any severity),%,MTBS
+Fire & Burn Severity,Pct_UnburnedLow,Watershed at unburned-to-low severity,%,MTBS
+Fire & Burn Severity,Pct_Low,Watershed burned at low severity,%,MTBS
+Fire & Burn Severity,Pct_Mod,Watershed burned at moderate severity,%,MTBS
+Fire & Burn Severity,Pct_High,Watershed burned at high severity,%,MTBS
+Fire & Burn Severity,Pct_IncrGreen,Watershed with increased greenness,%,MTBS
+Fire & Burn Severity,Sev_Mean,Mean burn severity over burned area,index,MTBS
+Response Variables,Turbidity,Daily mean turbidity (target),FNU,USGS 63680 / WQP
+Response Variables,DOC_fDOM,Dissolved organic carbon via fDOM proxy (target),mg/L (QSU),USGS 32295

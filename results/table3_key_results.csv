@@ -1,0 +1,23 @@
+Group,Metric,Value,Detail
+Cross-Watershed Levels — Model B (Leave-Watersheds-Out),Turbidity R² (log space),0.45,Out-of-fold; predicts unseen watersheds
+Cross-Watershed Levels — Model B (Leave-Watersheds-Out),Turbidity Spearman ρ,0.67,Observed vs. predicted
+Cross-Watershed Levels — Model B (Leave-Watersheds-Out),DOC R² (log space),0.29,fDOM proxy
+Cross-Watershed Levels — Model B (Leave-Watersheds-Out),DOC Spearman ρ,0.58,Observed vs. predicted
+Typical Levels vs. Extremes — Model A,"Median fire effect, post-fire",×0.99,Flow-controlled; baseline ×0.97 (no chronic change)
+Typical Levels vs. Extremes — Model A,"Extreme-event (spike) rate, baseline",5%,By construction (site 95th-percentile)
+Typical Levels vs. Extremes — Model A,"Extreme-event rate, post-fire 0–1 yr",26%,≈5.1× baseline
+Typical Levels vs. Extremes — Model A,"Extreme-event rate, post-fire 0–2 yr",23%,≈4.7× baseline
+Site-Level Significance — Gage = Unit (N = 23),Post-fire increase (0–2 yr),19 clear / 4 within noise,Of 23 gages; within-noise = lower-responding gages
+Site-Level Significance — Gage = Unit (N = 23),Sign / Wilcoxon (per-site),p = 1.2×10⁻⁷,Exact floor at n=23 (all 23 differences positive)
+Site-Level Significance — Gage = Unit (N = 23),Mean increase (site-clustered),+14.5 pts,"Block-bootstrap 95% CI [+9.7, +19.8]"
+Recovery — Spike Rate by Time Since Fire,0–1 mo / 1–3 mo / 3–6 mo,23% / 29% / 32%,Peaks at 3–6 months
+Recovery — Spike Rate by Time Since Fire,6–12 mo / 1–2 yr / >2 yr,22% / 19% / 5%,Back to baseline by >2 yr
+Per-Site Drivers — Symmetric Null (n = 23),Spike freq. vs. NDVI drop (severity),ρ = -0.24,p = 0.27 — not significant
+Per-Site Drivers — Symmetric Null (n = 23),Spike freq. vs. mean elevation (setting),ρ = +0.23,p = 0.29 — not significant
+Per-Site Drivers — Symmetric Null (n = 23),Min. detectable |ρ| (80% power),≈ 0.57,"n = 23, α = 0.05; resolves neither severity nor setting"
+Spike-Day Classifier (Leave-Watersheds-Out),"ROC-AUC, setting + flow",0.57,Watershed setting and streamflow only
+Spike-Day Classifier (Leave-Watersheds-Out),"ROC-AUC, + fire features",0.71,Lift +0.14; Days_Since_Fire is #1 predictor
+Spike-Day Classifier (Leave-Watersheds-Out),"PR-AUC, setting+flow → +fire",0.16 → 0.25,Base rate 0.12; PR is the honest low-prevalence metric
+Sample,Burned watersheds,577,"Western US, 2005–2024"
+Sample,Continuous-sensor gages,44 (30 modeled),Modeled = ≥100 baseline site-days
+Sample,Site-days (episodic analysis),"70,813",Continuous turbidity sensors

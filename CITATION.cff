@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "Post-Fire Turbidity in Western US Watersheds: a discharge-aware, cross-watershed analysis"
+abstract: >-
+  Code, figures, and results for an observation-level, discharge-aware analysis of
+  post-wildfire stream turbidity across western United States watersheds, showing the
+  effect is episodic (a transient rise in extreme-event probability) rather than a
+  chronic change in typical levels, and is predictable from time since fire.
+authors:
+  - family-names: Castellini
+    given-names: Hugo
+date-released: "2026-07-31"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/hcastellini/postfire-turbidity-western-us"
+keywords:
+  - wildfire
+  - turbidity
+  - water quality
+  - machine learning
+  - post-fire hydrology
+  - western United States

@@ -1,0 +1,11 @@
+predictor,spearman_rho,p
+Mean burn severity,-0.355,0.097
+Baseline fit R2,0.32,0.136
+NDVI drop,-0.238,0.274
+Mean basin elevation,0.228,0.295
+Drainage area,0.19,0.386
+Soil erodibility,0.155,0.48
+Mean basin slope,-0.051,0.817
+Baseline record length,0.045,0.837
+Basin % burned,0.04,0.858
+Basin % high severity,-0.03,0.893

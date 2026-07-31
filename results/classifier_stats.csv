@@ -1,0 +1,6 @@
+metric,value
+auc_setting_flow,0.5681210224629758
+auc_plus_fire,0.7103802420523835
+auc_lift,0.14225921958940768
+prauc_setting_flow,0.16155065416795064
+prauc_plus_fire,0.2522390859152052
