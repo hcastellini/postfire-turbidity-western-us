@@ -1,5 +1,7 @@
 # Post-Wildfire Stream Turbidity in the Western United States
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21743615.svg)](https://doi.org/10.5281/zenodo.21743615)
+
 Wildfire is known to raise stream turbidity, but whether that effect is a *chronic* shift in
 typical conditions or an *episodic* burst of extreme events — and whether it can be anticipated
 at unmonitored watersheds — has been unclear. This repository holds the code, figures, and
@@ -76,7 +78,7 @@ terms. MODIS NDVI accessed through Google Earth Engine.
 
 ## License & citation
 - **Code:** MIT (`LICENSE`). **Documentation, figures, and derived data tables:** CC BY 4.0.
-- Cite via `CITATION.cff`. **Zenodo DOI:** _to be minted on first release_ (placeholder).
+- Cite via `CITATION.cff`. **Zenodo DOI:** [10.5281/zenodo.21743615](https://doi.org/10.5281/zenodo.21743615) (all versions) · [10.5281/zenodo.21743616](https://doi.org/10.5281/zenodo.21743616) (this release).
 
 ## Acknowledgment
 Analysis code and repository documentation were developed with assistance from Anthropic's Claude.

@@ -11,6 +11,7 @@ authors:
     given-names: Hugo
 date-released: "2026-07-31"
 version: "1.0.0"
+doi: "10.5281/zenodo.21743615"
 license: MIT
 repository-code: "https://github.com/hcastellini/postfire-turbidity-western-us"
 keywords:
