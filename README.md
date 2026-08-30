@@ -66,9 +66,10 @@ terms. MODIS NDVI accessed through Google Earth Engine.
 ## Limitations (summary; full treatment in docs/FINDINGS.md)
 - Episodic/predictive results rest on 23–30 continuous-sensor gages — moderate-to-large, mostly
   regulated rivers; small burned headwaters (where spikes are largest) are under-sampled.
-- Turbidity units are heterogeneous: continuous sensors are FNU, grab samples ~87% NTU / 11% FNU /
-  **3.5% NTRU**; the pooled levels model blends optical geometries. Restricting to FNU *raises*
-  R²(log) to 0.545, so mixing does not inflate skill.
+- Turbidity units are heterogeneous: continuous sensors are FNU, the 27,549 modeled grab samples are
+  ~72% NTU / 16% FNU / **12% NTRU**; the pooled levels model blends optical geometries. Restricting to
+  the continuous-sensor rows *raises* R²(log) to 0.545 (true FNU subset: 0.563), so mixing does not
+  inflate skill — though both restrictions also shrink the sample and favor denser records.
 - **DOC's episodic response is untested** — continuous fDOM sensors are too recent to provide
   pre-fire baselines; DOC rests on the transferable level model only.
 - **Dose metrics dilute with catchment area** — `% burned` and basin-average NDVI both shrink for

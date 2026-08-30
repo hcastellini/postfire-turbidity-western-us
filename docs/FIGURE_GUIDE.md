@@ -12,10 +12,10 @@ Predictor codes are defined in Table 1a/1b.
 | Abstract | fig0_graphical_abstract.png / .pdf | Research-methodology framework → the finding | make_graphical_abstract.py |
 | 1 | fig1_study_area.png | "Study domain and monitoring coverage across the western United States." | make_paper_figures.py |
 | 2 | fig2_modelB_levels.png | "Cross-watershed prediction of daily turbidity levels under leave-watersheds-out cross-validation." | make_paper_figures.py |
-| 3 | fig_levels_vs_extremes.png | "Wildfire alters the tail of the turbidity distribution, not its centre." | make_paper_figures.py |
+| 3 | fig_levels_vs_extremes.png | "Wildfire alters the tail of the turbidity distribution, not its center." | make_paper_figures.py |
 | 4 | fig_persite_spikerate.png | "Per-site extreme-turbidity frequency before and after fire." | step21_sitelevel_significance.py |
 | 5 | fig_recovery_placebo.png | "Extreme-turbidity frequency as a function of time since fire … peaks at 32.1% …" (placebo overlaid) | make_fig_recovery_placebo.py |
-| 6 | fig5_symmetric_null.png | "Neither burn severity nor watershed setting is statistically resolved at n = 23." (6b = regional contrast) | make_paper_figures.py |
+| 6 | fig5_symmetric_null.png | "Neither burn severity nor watershed setting is statistically resolved at n = 23." (6b = setting-space scatter, descriptive only) | make_paper_figures.py |
 | 7 | fig5_roc_importance.png | "Predicting extreme-turbidity days at watersheds withheld from training …" (ROC / PR / permutation importance) | make_figs56_hgb.py |
 | 8 | fig_prediction_vs_events_2sites.png | "Worked examples at two watersheds in different regions …" | make_fig_events2.py |
 | 9 | fig_fire_contrast.png | "Adding fire features changes extreme-day prediction but not level prediction." | make_fire_contrast.py |

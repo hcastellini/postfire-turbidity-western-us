@@ -77,7 +77,8 @@ Across the 23 gages, we detect **no significant relationship** between spike fre
 any disturbance or watershed-context metric. Burn severity is not significant (spike
 frequency vs **% burned** Spearman ≈ **+0.04**; vs **NDVI vegetation-loss** ≈ **−0.24**,
 *p = 0.27*), and **neither is watershed setting** (mean elevation ρ = **+0.23**, *p = 0.29*;
-an interior CO/NM vs. Pacific-Northwest contrast, Mann–Whitney *p = 0.17*, n = 21). A power
+drainage area **+0.19**, *p = 0.39*; soil erodibility **+0.16**, *p = 0.48*; mean basin slope
+**−0.05**, *p = 0.82*). A power
 analysis shows why: at n = 23 the minimum detectable |ρ| at 80% power is **≈0.57**, so
 the sample rules out only *strong* gradients. Descriptively, the higher-spiking gages tend
 to be higher-elevation and more arid, but this is **suggestive, not tested** — with 23

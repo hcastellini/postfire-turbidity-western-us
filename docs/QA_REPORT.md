@@ -44,10 +44,14 @@ figure and belongs in the paper.
 
 ## 1.3 Turbidity units across sites
 Continuous data (86,271 rows) is **FNU only**. Grab data (27,549 rows in Model B) is mixed;
-the WQP turbidity pool is **~87% NTU, 11% FNU, 3.5% NTRU**, plus traces. Model B thus blends
-NTU (grab) with FNU (continuous). **Not inflating skill:** an FNU-only Model B scores
-*higher* (R²(log) 0.545 vs 0.451) — mixed grab units make the pooled model harder, not
-easier. **Action:** report the code distribution in Table 2 and state the heterogeneity as a
+the 27,549 modeled grab rows are **~72% NTU, 16% FNU, 12% NTRU**, plus traces. (The
+~87 / 11 / 3.5% figures previously reported here described the *full* cleaned WQP pool with
+NTRU folded into NTU; they are superseded and are not the population the manuscript
+describes.) Model B thus blends NTU (grab) with FNU (continuous). **Not inflating skill:**
+restricting Model B to the continuous-sensor rows scores *higher* (R²(log) 0.545 vs 0.451),
+and the true FNU subset (continuous + FNU grab) gives 0.563 — mixed grab units make the
+pooled model harder, not easier. Both restrictions also shrink the watershed sample (to 44
+and 102 gages) and favor denser records, so neither isolates unit heterogeneity alone. **Action:** report the code distribution in Table 2 and state the heterogeneity as a
 limitation.
 
 ## 1.4 Levels with/without fire — the central-contrast sentence  *(strong, low-effort)*
