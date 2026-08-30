@@ -49,24 +49,41 @@ def placebo(shift):
 pl1, pl2 = placebo(365), placebo(730)
 
 x = np.arange(len(LABS))
-fig, ax = plt.subplots(figsize=(8.5, 5.2))
-ax.bar(x, g["mean"]*100, color=FLOWBLUE, width=0.7, zorder=2,
-       yerr=[(g["mean"]-los)*100, (his-g["mean"])*100], capsize=4, error_kw={"lw": 1.1},
-       label="Real Post-Fire (Wilson 95% CI)")
 PLAC1, PLAC2 = "#e67e22", "#6a3d9a"  # vivid orange / purple — pop against the blue bars
-ax.plot(x[:5], pl1, "--s", color=PLAC1, lw=2.4, ms=7.5, zorder=5,
-        markeredgecolor="white", markeredgewidth=0.9, label="Placebo: Pseudo-Fire −1 yr")
-ax.plot(x[:5], pl2, ":^", color=PLAC2, lw=2.4, ms=7.5, zorder=5,
-        markeredgecolor="white", markeredgewidth=0.9, label="Placebo: Pseudo-Fire −2 yr")
-ax.axhline(5, color="0.45", ls="--", lw=1, zorder=1, label="Baseline Spike Rate (5%)")
-top = (his*100).max(); ax.set_ylim(0, top*1.22)
-for i, (_, r) in enumerate(g.iterrows()):
-    ax.text(i, r["mean"]*100 + (his[i]-r["mean"])*100 + 0.7, f"n={int(r['size']):,}",
-            ha="center", va="bottom", fontsize=7.5, color="0.35")
-ax.set_xticks(x); ax.set_xticklabels(LABS)
-ax.set_xlabel("Time Since Fire"); ax.set_ylabel("Turbidity-Spike Rate (%)")
-ax.set_title("Post-Fire Spike-Rate Recovery vs. Pseudo-Fire Placebo Controls")
-ax.legend(loc="upper right", framealpha=0.9)
-fig.tight_layout(); fig.savefig(OUT/"fig_recovery_placebo.png"); plt.close(fig)
-print(f"fig_recovery_placebo ok | real {[round(v,1) for v in (g['mean']*100)]} | "
+
+# Two label sets over identical data. "v2" swaps the "spike" vocabulary for the
+# "extreme-turbidity" wording; every plotted value is unchanged.
+LABELSETS = {
+    "fig_recovery_placebo.png": dict(
+        ref="Reference Spike Rate (5.0%)",
+        ylab="Turbidity-Spike Rate (%)",
+        title="Post-Fire Spike-Rate Recovery vs. Pseudo-Fire Placebo Controls"),
+    "fig_recovery_placebo_v2.png": dict(
+        ref="Reference Rate (5.0%)",
+        ylab="Extreme-Turbidity Frequency (%)",
+        title="Post-Fire Extreme-Turbidity Frequency vs. Pseudo-Fire Placebo Controls"),
+}
+
+for fname, L in LABELSETS.items():
+    fig, ax = plt.subplots(figsize=(8.5, 5.2))
+    ax.bar(x, g["mean"]*100, color=FLOWBLUE, width=0.7, zorder=2,
+           yerr=[(g["mean"]-los)*100, (his-g["mean"])*100], capsize=4, error_kw={"lw": 1.1},
+           label="Real Post-Fire (Wilson 95% CI)")
+    ax.plot(x[:5], pl1, "--s", color=PLAC1, lw=2.4, ms=7.5, zorder=5,
+            markeredgecolor="white", markeredgewidth=0.9, label="Placebo: Pseudo-Fire −1 yr")
+    ax.plot(x[:5], pl2, ":^", color=PLAC2, lw=2.4, ms=7.5, zorder=5,
+            markeredgecolor="white", markeredgewidth=0.9, label="Placebo: Pseudo-Fire −2 yr")
+    ax.axhline(5, color="0.45", ls="--", lw=1, zorder=1, label=L["ref"])
+    top = (his*100).max(); ax.set_ylim(0, top*1.22)
+    for i, (_, r) in enumerate(g.iterrows()):
+        ax.text(i, r["mean"]*100 + (his[i]-r["mean"])*100 + 0.7, f"n={int(r['size']):,}",
+                ha="center", va="bottom", fontsize=7.5, color="0.35")
+    ax.set_xticks(x); ax.set_xticklabels(LABS)
+    ax.set_xlabel("Time Since Fire"); ax.set_ylabel(L["ylab"])
+    ax.set_title(L["title"])
+    ax.legend(loc="upper right", framealpha=0.9)
+    fig.tight_layout(); fig.savefig(OUT/fname); plt.close(fig)
+    print("wrote", fname)
+
+print(f"real {[round(v,1) for v in (g['mean']*100)]} | "
       f"placebo-1yr {[round(v,1) for v in pl1]} | placebo-2yr {[round(v,1) for v in pl2]}")

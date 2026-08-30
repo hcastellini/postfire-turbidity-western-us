@@ -204,7 +204,7 @@ def fig_levels_vs_extremes(sp):
     post = sp[(sp["days_since_fire"] >= 0) & (sp["days_since_fire"] <= RECOVER)]
     eb, ep = np.exp(pre["resid"]).to_numpy(), np.exp(post["resid"]).to_numpy()
     med_base, med_post = float(np.median(eb)), float(np.median(ep))
-    xlabs = ["Baseline", "Post-Fire\n(0–2 yr)"]
+    xlabs = ["Reference", "Post-Fire\n(0–2 yr)"]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 5))
     # (a) flow-controlled effect as box plots (box = IQR, whiskers = 5th–95th pct)
     bp = a1.boxplot([eb, ep], positions=[0, 1], widths=0.5, whis=(5, 95),
@@ -230,12 +230,12 @@ def fig_levels_vs_extremes(sp):
     a2.bar([0, 1], [r*100 for r in rates], color=["0.6", FIRERED], width=0.6,
            yerr=err, capsize=6, error_kw={"lw": 1.3, "ecolor": "0.15"})
     for i, r in enumerate(rates):
-        a2.text(i, r*100 + err[1][i] + max(rates)*100*0.02, "%.0f%%" % (r*100), ha="center", va="bottom",
+        a2.text(i, r*100 + err[1][i] + max(rates)*100*0.02, "%.1f%%" % (r*100), ha="center", va="bottom",
                 fontsize=10, fontweight="bold", color=("0.35" if i == 0 else FIRERED))
     a2.set_xticks([0, 1]); a2.set_xticklabels(xlabs)
     a2.set_ylim(0, max(rates)*100*1.18)
     a2.set_ylabel("Extreme-Turbidity (Spike) Rate (%)")
-    a2.set_title("(b) Extreme-Event (Spike) Rate: Baseline vs. Post-Fire")
+    a2.set_title("(b) Extreme-Event (Spike) Rate: Reference vs. Post-Fire")
     a2.text(0.02, 0.02, "Error Bars = Wilson 95% CI", transform=a2.transAxes,
             fontsize=9, color="#222222", va="bottom")
     fold = rates[1] / max(rates[0], 1e-9)
@@ -249,7 +249,15 @@ def fig_levels_vs_extremes(sp):
 
 
 # ---------------------------------------------------------------- Fig 4
-def fig5_symmetric_null(df):
+def fig5_symmetric_null(df, mde=False, v2=False):
+    """mde=True overlays the minimum-detectable-effect wedge on panel (a).
+    v2=True swaps the "spike" vocabulary for the "extreme-turbidity" wording.
+    Either flag writes a SEPARATE file; the data plotted is identical."""
+    FREQ = "Extreme-Turbidity Frequency (%)" if v2 else "Spike Frequency (%)"
+    PANEL_A = ("(a) Extreme-Turbidity Frequency vs. Vegetation Loss" if v2
+               else "(a) Spike Frequency vs. Vegetation Loss")
+    PANEL_B = ("(b) Extreme-Turbidity Frequency Across Watershed Settings" if v2
+               else "(b) Spike Frequency Across Watershed Settings")
     s16 = pd.read_csv(BASE/"results"/"step16_episodic_doseresponse.csv", dtype={"GAGE_ID": str})
     s18 = pd.read_csv(BASE/"results"/"step18_ndvi_site_summary.csv", dtype={"GAGE_ID": str})
     ppt = df.groupby("GAGE_ID")["PPTAVG_BASIN"].first().rename("PPTAVG").reset_index()
@@ -259,18 +267,37 @@ def fig5_symmetric_null(df):
     x, yy = d["ndvi_drop_mag"], d["exceed_freq_1yr"]*100
     rho, pval = spearmanr(x, yy, nan_policy="omit")
     a1.scatter(x, yy, s=45, edgecolor="k", linewidth=0.4, color="0.4")
-    a1.axhline(5, color="r", ls="--", lw=1, label="Baseline (5%)")
-    a1.set_xlabel("Post-Fire NDVI Drop (Vegetation Lost)"); a1.set_ylabel("Spike Frequency (%)")
-    a1.set_title(f"(a) Spike Frequency vs. Vegetation Loss\nSpearman ρ={rho:.2f}, p={pval:.2f}, n={x.notna().sum()}")
-    a1.legend()
+    a1.axhline(5, color="r", ls="--", lw=1, label="Reference (5.0%)")
+    if mde:
+        # Wedge of monotonic trends too weak for this sample to resolve. The MDE is
+        # computed exactly as in make_tables.py / 2.8 (Fisher z, alpha=0.05 two-sided,
+        # 80% power, Spearman variance inflation 1.06), then converted to a slope via
+        # b = rho * sy/sx about the centroid. Pearson geometry, hence "approximate".
+        from scipy.stats import norm as _norm
+        ok = x.notna() & yy.notna()
+        xv, yv = x[ok].to_numpy(), yy[ok].to_numpy()
+        nn = len(xv)
+        _za, _zb = _norm.ppf(0.975), _norm.ppf(0.80)
+        rho_mde = float(np.tanh((_za + _zb) * np.sqrt(1.06 / (nn - 3))))
+        b = rho_mde * yv.std(ddof=1) / xv.std(ddof=1)
+        xg = np.linspace(xv.min(), xv.max(), 100)
+        lo = yv.mean() - b*(xg - xv.mean()); hi = yv.mean() + b*(xg - xv.mean())
+        a1.fill_between(xg, lo, hi, color="#2c7fb8", alpha=0.12, lw=0, zorder=0,
+                        label=f"|ρ| < {rho_mde:.2f}: below detection (n = {nn}, 80% power)")
+        a1.plot(xg, lo, color="#2c7fb8", lw=0.9, ls=":", zorder=0)
+        a1.plot(xg, hi, color="#2c7fb8", lw=0.9, ls=":", zorder=0)
+    a1.set_xlabel("Post-Fire NDVI Drop (Vegetation Lost)"); a1.set_ylabel(FREQ)
+    a1.set_title(f"{PANEL_A}\nSpearman ρ={rho:.2f}, p={pval:.2f}, n={x.notna().sum()}")
     # panel b: setting-space
     sc = a2.scatter(d["ELEV_MEAN_M_BASIN"], d["PPTAVG"], s=30+d["exceed_freq_1yr"]*350,
                     c=d["exceed_freq_1yr"]*100, cmap="magma_r", edgecolor="k", linewidth=0.4)
-    cb = plt.colorbar(sc, ax=a2, shrink=0.85); cb.set_label("Spike Frequency (%)")
+    cb = plt.colorbar(sc, ax=a2, shrink=0.85); cb.set_label(FREQ)
     a2.set_xlabel("Mean Basin Elevation (m)"); a2.set_ylabel("Mean Annual Precip (cm; Low = Arid)")
-    a2.set_title("(b) Spike Frequency Across Watershed Settings")
-    fig.tight_layout(); fig.savefig(OUT/"fig5_symmetric_null.png"); plt.close(fig)
-    print("fig5 symmetric-null ok")
+    a2.set_title(PANEL_B)
+    a1.legend(fontsize=8, loc="upper right")
+    out = "fig5_symmetric_null%s%s.png" % ("_v2" if v2 else "", "_mde" if mde else "")
+    fig.tight_layout(); fig.savefig(OUT/out); plt.close(fig)
+    print("fig5 symmetric-null ok ->", out)
 
 
 # ---------------------------------------------------------------- Fig 5 + 6 (shared CV)

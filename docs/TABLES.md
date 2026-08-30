@@ -3,7 +3,7 @@
 Numbers are computed from the pipeline outputs (see `Code/make_tables.py`); the styled
 PNG versions (`table*.png`) sit alongside this file.
 
-## Table 1a. Explanatory Variables — Dynamic Predictors
+## Table 2a. Explanatory Variables — Dynamic Predictors
 
 | Code | Description | Units | Source |
 |---|---|---|---|
@@ -30,7 +30,7 @@ PNG versions (`table*.png`) sit alongside this file.
 | DOY_Sin | Sine of day-of-year (seasonality) | unitless | Date |
 | DOY_Cos | Cosine of day-of-year (seasonality) | unitless | Date |
 
-## Table 1b. Explanatory Variables — Static Setting, Fire & Response
+## Table 2b. Explanatory Variables — Static Setting, Fire & Response
 
 | Code | Description | Units | Source |
 |---|---|---|---|
@@ -69,7 +69,7 @@ PNG versions (`table*.png`) sit alongside this file.
 | Turbidity | Daily mean turbidity (target) | FNU | USGS 63680 / WQP |
 | DOC_fDOM | Dissolved organic carbon via fDOM proxy (target) | mg/L (QSU) | USGS 32295 |
 
-## Table 2. Data Sources
+## Table 1. Data Sources
 
 | Dataset / Product | Variables | Source | Resolution | Period |
 |---|---|---|---|---|
@@ -81,7 +81,7 @@ PNG versions (`table*.png`) sit alongside this file.
 | Watershed Attributes | Elevation, slope, soils, land cover, baseflow | USGS GAGES-II | Static, per basin | — |
 | Watershed Boundaries | Basin polygons | USGS GAGES-II | Static | — |
 
-## Table 3. Key Results and Numbers
+## Table 4. Key Results and Numbers
 
 | Metric | Value | Detail |
 |---|---|---|
@@ -91,17 +91,17 @@ PNG versions (`table*.png`) sit alongside this file.
 | DOC R² (log space) | 0.29 | fDOM proxy |
 | DOC Spearman ρ | 0.58 | Observed vs. predicted |
 | **Typical Levels vs. Extremes — Model A** | | |
-| Median fire effect, post-fire | ×0.99 | Flow-controlled; baseline ×0.97 (no chronic change) |
-| Extreme-event (spike) rate, baseline | 5% | By construction (site 95th-percentile) |
-| Extreme-event rate, post-fire 0–1 yr | 26% | ≈5.1× baseline |
-| Extreme-event rate, post-fire 0–2 yr | 23% | ≈4.7× baseline |
+| Median fire effect, post-fire | ×0.99 | Flow-controlled; reference period ×0.97 (no chronic change) |
+| Extreme-event (spike) rate, baseline | 5.0% | By construction (site 95th-percentile of reference period) |
+| Extreme-event rate, post-fire 0–1 yr | 25.8% | ≈5.1× baseline |
+| Extreme-event rate, post-fire 0–2 yr | 23.4% | ≈4.7× baseline |
 | **Site-Level Significance — Gage = Unit (N = 23)** | | |
 | Post-fire increase (0–2 yr) | 19 clear / 4 within noise | Of 23 gages; within-noise = lower-responding gages |
-| Sign / Wilcoxon (per-site) | p = 1.2×10⁻⁷ | Exact floor at n=23 (all 23 differences positive) |
+| Sign / Wilcoxon (per-site) | p = 1.2×10⁻⁷ | Exact one-sided floor at n=23 (all 23 differences positive) |
 | Mean increase (site-clustered) | +14.5 pts | Block-bootstrap 95% CI [+9.7, +19.8] |
 | **Recovery — Spike Rate by Time Since Fire** | | |
-| 0–1 mo / 1–3 mo / 3–6 mo | 23% / 29% / 32% | Peaks at 3–6 months |
-| 6–12 mo / 1–2 yr / >2 yr | 22% / 19% / 5% | Back to baseline by >2 yr |
+| 0–1 mo / 1–3 mo / 3–6 mo | 23.4% / 29.2% / 32.1% | Peaks at 3–6 months |
+| 6–12 mo / 1–2 yr / >2 yr | 22.3% / 19.3% / 5.0% | >2 yr bin is the reference period (5.0% by construction) |
 | **Per-Site Drivers — Symmetric Null (n = 23)** | | |
 | Spike freq. vs. NDVI drop (severity) | ρ = -0.24 | p = 0.27 — not significant |
 | Spike freq. vs. mean elevation (setting) | ρ = +0.23 | p = 0.29 — not significant |
@@ -112,13 +112,13 @@ PNG versions (`table*.png`) sit alongside this file.
 | PR-AUC, setting+flow → +fire | 0.16 → 0.25 | Base rate 0.12; PR is the honest low-prevalence metric |
 | **Sample** | | |
 | Burned watersheds | 577 | Western US, 2005–2024 |
-| Continuous-sensor gages | 44 (30 modeled) | Modeled = ≥100 baseline site-days |
+| Continuous-sensor gages | 44 (30 modeled) | Modeled = ≥100 reference-period site-days |
 | Site-days (episodic analysis) | 70,813 | Continuous turbidity sensors |
 
-## Table 4. Model Summary
+## Table 3. Model Summary
 
 | Model | Target | Algorithm | Validation | Key Metrics |
 |---|---|---|---|---|
 | Model B — Levels | Daily turbidity / DOC | Random Forest | Leave-watersheds-out (GroupKFold) | Turb R²(log)=0.45, ρ=0.67 |
-| Model A — Baseline | Per-site turbidity residual | RF baseline + 95th-pct threshold | Within-site (pre-fire baseline) | Median effect ×0.99 |
+| Model A — Baseline | Per-site turbidity residual | RF baseline + 95th-pct threshold | Within-site (reference-period baseline) | Median effect ×0.99 |
 | Spike Classifier | Spike day (yes / no) | HistGradientBoosting | Leave-watersheds-out (GroupKFold) | AUC 0.57 → 0.71 (+0.14) |

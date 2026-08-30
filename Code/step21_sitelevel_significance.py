@@ -74,23 +74,38 @@ pd.DataFrame({"metric": ["n_sites", "pooled_baseline_pct", "pooled_0_1yr_pct", "
                         inc, sites_clear, above5, diffs.mean()*100, ci_diff[0]*100, ci_diff[1]*100,
                         w.pvalue, sign.pvalue]}).to_csv(_ROOT/"results"/"sitelevel_stats.csv", index=False)
 
-# ---- per-site dumbbell figure (baseline -> post-fire, one row per gage)
-ds = d.sort_values("r2").reset_index(drop=True)
-fig, ax = plt.subplots(figsize=(8, 7))
-for i, r in ds.iterrows():
-    up = r["r2"] > r["base"]
-    ax.plot([r["base"]*100, r["r2"]*100], [i, i], color=("0.6" if not up else "#8fb8d6"), lw=1.6, zorder=1)
-    ax.scatter(r["base"]*100, i, s=22, color="0.55", zorder=2)
-    ax.scatter(r["r2"]*100, i, s=34, color=(FIRERED if up else "0.55"), zorder=3)
-ax.axvline(5, color="k", ls="--", lw=1, label="Baseline (≈5%)")
-ax.set_yticks([]); ax.set_xlabel("Spike Rate (%)")
-ax.set_ylabel("Continuous-Sensor Gages (Sorted)")
-ax.set_title(f"Per-Site Spike Rate: Baseline vs. Post-Fire (0–2 yr)\n"
-             f"Wilcoxon Signed-Rank p = {w.pvalue:.1e}  (n = {n} Gages)")
+# ---- per-site dumbbell figure (reference -> post-fire, one row per gage)
+# Two label sets over identical data. "v2" swaps the "spike" vocabulary for the
+# "extreme-turbidity" wording; every plotted value is unchanged.
 from matplotlib.lines import Line2D
-ax.legend(handles=[Line2D([0],[0],marker="o",color="0.55",ls="",label="Baseline (per site)"),
-                   Line2D([0],[0],marker="o",color=FIRERED,ls="",label="Post-Fire (per site)"),
-                   Line2D([0],[0],color="k",ls="--",label="5% baseline")],
-          loc="lower right", fontsize=9, framealpha=0.9)
-fig.tight_layout(); fig.savefig(OUT/"fig_persite_spikerate.png"); plt.close(fig)
-print("wrote fig_persite_spikerate.png + sitelevel_stats.csv")
+ds = d.sort_values("r2").reset_index(drop=True)
+LABELSETS = {
+    "fig_persite_spikerate.png": dict(
+        xlab="Spike Rate (%)",
+        title=f"Per-Site Spike Rate: Reference vs. Post-Fire (0–2 yr)\n"
+              f"Wilcoxon Signed-Rank p = {w.pvalue:.1e}  (n = {n} Gages)"),
+    "fig_persite_spikerate_v2.png": dict(
+        xlab="Extreme-Turbidity Frequency (%)",
+        title=f"Per-Site Extreme-Turbidity Frequency: Reference vs. Post-Fire (0–2 yr)\n"
+              f"Wilcoxon Signed-Rank p = {w.pvalue:.1e}  (n = {n} Gages)"),
+}
+
+for fname, L in LABELSETS.items():
+    fig, ax = plt.subplots(figsize=(8, 7))
+    for i, r in ds.iterrows():
+        up = r["r2"] > r["base"]
+        ax.plot([r["base"]*100, r["r2"]*100], [i, i], color=("0.6" if not up else "#8fb8d6"), lw=1.6, zorder=1)
+        ax.scatter(r["base"]*100, i, s=22, color="0.55", zorder=2)
+        ax.scatter(r["r2"]*100, i, s=34, color=(FIRERED if up else "0.55"), zorder=3)
+    ax.axvline(5, color="k", ls="--", lw=1, label="Reference (≈5.0%)")
+    ax.set_yticks([]); ax.set_xlabel(L["xlab"])
+    ax.set_ylabel("Continuous-Sensor Gages (Sorted)")
+    ax.set_title(L["title"])
+    ax.legend(handles=[Line2D([0],[0],marker="o",color="0.55",ls="",label="Reference (per site)"),
+                       Line2D([0],[0],marker="o",color=FIRERED,ls="",label="Post-Fire (per site)"),
+                       Line2D([0],[0],color="k",ls="--",label="5.0% reference")],
+              loc="lower right", fontsize=9, framealpha=0.9)
+    fig.tight_layout(); fig.savefig(OUT/fname); plt.close(fig)
+    print("wrote", fname)
+
+print("wrote sitelevel_stats.csv")

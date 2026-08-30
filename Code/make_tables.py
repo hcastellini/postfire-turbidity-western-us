@@ -3,12 +3,13 @@
 Renders styled PNGs AND writes figures/paper/TABLES.md + per-table CSVs.
 All numbers are computed from real output files so nothing is transcribed by hand.
 
-Tables:
-  1a  Explanatory Variables — Dynamic Predictors
-  1b  Explanatory Variables — Static Setting, Fire & Response
-  2   Data Sources
-  3   Key Results & Numbers        (pulled from outputs)
-  4   Model Summary
+Table numbers below follow the MANUSCRIPT. The output filenames keep their
+original (earlier, different) numbering so downstream paths stay stable:
+  manuscript Table 1   Data Sources                   -> table2_data_sources.png
+  manuscript Table 2a  Dynamic Predictors             -> table1a_variables_dynamic.png
+  manuscript Table 2b  Static Setting, Fire & Response-> table1b_variables_static.png
+  manuscript Table 3   Model Summary                  -> table4_model_summary.png
+  manuscript Table 4   Key Results & Numbers          -> table3_key_results.png
 """
 import warnings; warnings.filterwarnings("ignore")
 from pathlib import Path
@@ -44,7 +45,7 @@ bins = [-1, 30, 90, 180, 365, 730, 1e9]
 pf = sp[sp["days_since_fire"] >= 0].copy()
 pf["b"] = pd.cut(pf["days_since_fire"], bins,
                  labels=["0–1m", "1–3m", "3–6m", "6–12m", "1–2y", ">2y"])
-rec = (pf.groupby("b")["spike"].mean()*100).round(0).astype(int)
+rec = pf.groupby("b")["spike"].mean()*100   # percentages, 1 dp (house convention)
 # chi-square: baseline vs post-fire (0–2 yr) spike counts
 b_ = sp[sp["post_fire"] == 0]; p_ = sp[(sp["days_since_fire"] >= 0) & (sp["days_since_fire"] <= 730)]
 tbl = [[int(b_["spike"].sum()), int((1-b_["spike"]).sum())],
@@ -83,7 +84,12 @@ def sci(p):  # 1.19e-07 -> "1×10⁻⁷"
     return f"{m:.1f}×10{sup}"
 
 n_burned = pd.read_csv(CLEAN/"fire_watershed_events.csv", dtype={"GAGE_ID": str})["GAGE_ID"].str.strip().nunique()
-n_sensor = pd.read_csv(CLEAN/"continuous_turbidity_daily.csv", dtype={"STAID": str})["STAID"].str.strip().nunique()
+_sensor_src = CLEAN/"continuous_turbidity_daily.csv"          # gitignored intermediate
+if _sensor_src.exists():
+    n_sensor = pd.read_csv(_sensor_src, dtype={"STAID": str})["STAID"].str.strip().nunique()
+else:  # fall back to the committed feature table (same 44 gages)
+    _of = pd.read_csv(CLEAN/"observation_features_turbidity.csv.gz", dtype={"GAGE_ID": str})
+    n_sensor = _of.loc[_of["source"] == "continuous", "GAGE_ID"].str.strip().nunique()
 n_sitedays, n_modeled = len(sp), sp["GAGE_ID"].nunique()
 print(f"turb {r2t:.2f}/{rhot:.2f}  doc {r2d:.2f}/{rhod:.2f}  eff {eff_post:.2f}  "
       f"spike {base_rate:.0f}->{post_rate:.0f} x{fold:.1f}  chi2={chi2stat:,.0f}  "
@@ -91,12 +97,20 @@ print(f"turb {r2t:.2f}/{rhot:.2f}  doc {r2d:.2f}/{rhod:.2f}  eff {eff_post:.2f} 
 
 
 # ---------------------------------------------------------------- renderer
-def render(fname, title, headers, colspec, rows, note=None, figw=10.0):
+def render(fname, title, headers, colspec, rows, note=None, figw=10.0,
+           row_in=0.26, fs=9.6, show_title=False):
+    """show_title=False renders straight to the top rule: the manuscript supplies
+    its own typeset caption, so a baked-in title only invites a crop (and a crop
+    lands on the rule). Heights are in inches so leading stays fixed regardless
+    of row count."""
     nlines = 1 + len(rows)
-    figh = 0.30*nlines + 1.25
+    head_in = 0.62 if show_title else 0.10       # space above the top rule
+    foot_in = 0.34 if note else 0.12             # space below the bottom rule
+    figh = row_in*nlines + head_in + foot_in
     fig = plt.figure(figsize=(figw, figh)); ax = fig.add_axes([0, 0, 1, 1])
     ax.axis("off"); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
-    left, right, top, bot = 0.015, 0.985, 0.90, 0.06
+    left, right = 0.015, 0.985
+    top, bot = 1.0 - head_in/figh, foot_in/figh
     row_h = (top-bot)/nlines
     tot = sum(w for w, _ in colspec); span = right-left
     xedge, acc = [], left
@@ -107,12 +121,14 @@ def render(fname, title, headers, colspec, rows, note=None, figw=10.0):
         x0, w = xedge[i]; a = colspec[i][1]
         return (x0+0.006, "left") if a == "l" else (x0+w-0.006, "right") if a == "r" else (x0+w/2, "center")
 
-    ax.text(left, 0.955, title, ha="left", va="center", fontsize=11.5, fontweight="bold", color=INK)
+    if show_title:
+        ax.text(left, top + 0.55*head_in/figh, title, ha="left", va="center",
+                fontsize=fs+2.4, fontweight="bold", color=INK)
     ax.plot([left, right], [top, top], color="k", lw=1.8)
     y = top - row_h
     for i, h in enumerate(headers):
         cx, ha = cell(i)
-        ax.text(cx, y+row_h*0.5, h, ha=ha, va="center", fontsize=9.2, fontweight="bold", color=INK)
+        ax.text(cx, y+row_h*0.5, h, ha=ha, va="center", fontsize=fs+0.5, fontweight="bold", color=INK)
     ax.plot([left, right], [y, y], color="k", lw=1.0)
     for j, (kind, payload) in enumerate(rows):
         y -= row_h
@@ -120,21 +136,22 @@ def render(fname, title, headers, colspec, rows, note=None, figw=10.0):
             if j > 0:
                 ax.plot([left, right], [y+row_h, y+row_h], color="0.6", lw=0.6)
             ax.text(left+0.006, y+row_h*0.5, payload, ha="left", va="center",
-                    fontsize=9, fontweight="bold", color=INK)
+                    fontsize=fs+0.3, fontweight="bold", color=INK)
         else:
             for i, c in enumerate(payload):
                 cx, ha = cell(i)
-                ax.text(cx, y+row_h*0.5, str(c), ha=ha, va="center", fontsize=8.6, color=INK)
+                ax.text(cx, y+row_h*0.5, str(c), ha=ha, va="center", fontsize=fs, color=INK)
     ax.plot([left, right], [y, y], color="k", lw=1.8)
     if note:
-        ax.text(left, y-row_h*0.75, note, ha="left", va="top", fontsize=7.8, color="0.4", style="italic")
+        ax.text(left, y-0.42*foot_in/figh, note, ha="left", va="top",
+                fontsize=fs-1.4, color="0.4", style="italic")
     fig.savefig(OUT/fname, dpi=200); plt.close(fig)
     print("rendered", fname)
 
 
 # ---------------------------------------------------------------- table content
 V_HDR = ["Code", "Description", "Units", "Source"]
-V_COL = [(0.16, "l"), (0.60, "l"), (0.12, "c"), (0.12, "l")]
+V_COL = [(0.15, "l"), (0.55, "l"), (0.11, "c"), (0.19, "l")]
 
 DYNAMIC = [
     ("group", "Streamflow"),
@@ -211,7 +228,7 @@ DATASRC = [
 ]
 
 KR_HDR = ["Metric", "Value", "Detail"]
-KR_COL = [(0.40, "l"), (0.18, "l"), (0.42, "l")]
+KR_COL = [(0.33, "l"), (0.20, "l"), (0.47, "l")]
 KR = [
     ("group", "Cross-Watershed Levels — Model B (Leave-Watersheds-Out)"),
     ("row", ["Turbidity R² (log space)", f"{r2t:.2f}", "Out-of-fold; predicts unseen watersheds"]),
@@ -219,17 +236,17 @@ KR = [
     ("row", ["DOC R² (log space)", f"{r2d:.2f}", "fDOM proxy"]),
     ("row", ["DOC Spearman ρ", f"{rhod:.2f}", "Observed vs. predicted"]),
     ("group", "Typical Levels vs. Extremes — Model A"),
-    ("row", ["Median fire effect, post-fire", f"×{eff_post:.2f}", f"Flow-controlled; baseline ×{eff_base:.2f} (no chronic change)"]),
-    ("row", ["Extreme-event (spike) rate, baseline", f"{base_rate:.0f}%", "By construction (site 95th-percentile)"]),
-    ("row", ["Extreme-event rate, post-fire 0–1 yr", f"{pool1:.0f}%", f"≈{fold1:.1f}× baseline"]),
-    ("row", ["Extreme-event rate, post-fire 0–2 yr", f"{post_rate:.0f}%", f"≈{fold:.1f}× baseline"]),
+    ("row", ["Median fire effect, post-fire", f"×{eff_post:.2f}", f"Flow-controlled; reference period ×{eff_base:.2f} (no chronic change)"]),
+    ("row", ["Extreme-event (spike) rate, baseline", f"{base_rate:.1f}%", "By construction (site 95th-percentile of reference period)"]),
+    ("row", ["Extreme-event rate, post-fire 0–1 yr", f"{pool1:.1f}%", f"≈{fold1:.1f}× baseline"]),
+    ("row", ["Extreme-event rate, post-fire 0–2 yr", f"{post_rate:.1f}%", f"≈{fold:.1f}× baseline"]),
     ("group", f"Site-Level Significance — Gage = Unit (N = {n_sites})"),
     ("row", ["Post-fire increase (0–2 yr)", f"{sites_clear} clear / {n_sites-sites_clear} within noise", f"Of {n_sites} gages; within-noise = lower-responding gages"]),
-    ("row", ["Sign / Wilcoxon (per-site)", f"p = {sci(wilcox_p)}", "Exact floor at n=23 (all 23 differences positive)"]),
+    ("row", ["Sign / Wilcoxon (per-site)", f"p = {sci(wilcox_p)}", f"Exact one-sided floor at n={n_sites} (all {n_sites} differences positive)"]),
     ("row", ["Mean increase (site-clustered)", f"+{inc_mean:.1f} pts", f"Block-bootstrap 95% CI [+{inc_lo:.1f}, +{inc_hi:.1f}]"]),
     ("group", "Recovery — Spike Rate by Time Since Fire"),
-    ("row", ["0–1 mo / 1–3 mo / 3–6 mo", f"{rec['0–1m']}% / {rec['1–3m']}% / {rec['3–6m']}%", "Peaks at 3–6 months"]),
-    ("row", ["6–12 mo / 1–2 yr / >2 yr", f"{rec['6–12m']}% / {rec['1–2y']}% / {rec['>2y']}%", "Back to baseline by >2 yr"]),
+    ("row", ["0–1 mo / 1–3 mo / 3–6 mo", f"{rec['0–1m']:.1f}% / {rec['1–3m']:.1f}% / {rec['3–6m']:.1f}%", "Peaks at 3–6 months"]),
+    ("row", ["6–12 mo / 1–2 yr / >2 yr", f"{rec['6–12m']:.1f}% / {rec['1–2y']:.1f}% / {rec['>2y']:.1f}%", f">2 yr bin is the reference period ({rec['>2y']:.1f}% by construction)"]),
     ("group", "Per-Site Drivers — Symmetric Null (n = 23)"),
     ("row", ["Spike freq. vs. NDVI drop (severity)", f"ρ = {rho_dec:.2f}", f"p = {p_dec:.2f} — not significant"]),
     ("row", ["Spike freq. vs. mean elevation (setting)", f"ρ = +{rho_elev:.2f}", f"p = {p_elev:.2f} — not significant"]),
@@ -240,29 +257,63 @@ KR = [
     ("row", ["PR-AUC, setting+flow → +fire", f"{pr_n:.2f} → {pr_f:.2f}", "Base rate 0.12; PR is the honest low-prevalence metric"]),
     ("group", "Sample"),
     ("row", ["Burned watersheds", f"{n_burned:,}", "Western US, 2005–2024"]),
-    ("row", ["Continuous-sensor gages", f"{n_sensor} ({n_modeled} modeled)", "Modeled = ≥100 baseline site-days"]),
+    ("row", ["Continuous-sensor gages", f"{n_sensor} ({n_modeled} modeled)", "Modeled = ≥100 reference-period site-days"]),
     ("row", ["Site-days (episodic analysis)", f"{n_sitedays:,}", "Continuous turbidity sensors"]),
 ]
 
 MS_HDR = ["Model", "Target", "Algorithm", "Validation", "Key Metrics"]
-MS_COL = [(0.17, "l"), (0.22, "l"), (0.21, "l"), (0.22, "l"), (0.18, "l")]
+MS_COL = [(0.14, "l"), (0.18, "l"), (0.24, "l"), (0.26, "l"), (0.18, "l")]
 MS = [
     ("row", ["Model B — Levels", "Daily turbidity / DOC", "Random Forest", "Leave-watersheds-out (GroupKFold)", f"Turb R²(log)={r2t:.2f}, ρ={rhot:.2f}"]),
-    ("row", ["Model A — Baseline", "Per-site turbidity residual", "RF baseline + 95th-pct threshold", "Within-site (pre-fire baseline)", f"Median effect ×{eff_post:.2f}"]),
+    ("row", ["Model A — Baseline", "Per-site turbidity residual", "RF baseline + 95th-pct threshold", "Within-site (reference-period baseline)", f"Median effect ×{eff_post:.2f}"]),
     ("row", ["Spike Classifier", "Spike day (yes / no)", "HistGradientBoosting", "Leave-watersheds-out (GroupKFold)", f"AUC {auc_n:.2f} → {auc_f:.2f} (+{lift:.2f})"]),
 ]
 
-render("table1a_variables_dynamic.png", "Table 1a. Explanatory Variables — Dynamic Predictors",
+render("table1a_variables_dynamic.png", "Table 2a. Explanatory Variables — Dynamic Predictors",
        V_HDR, V_COL, DYNAMIC, figw=9.6)
-render("table1b_variables_static.png", "Table 1b. Explanatory Variables — Static Setting, Fire & Response",
+render("table1b_variables_static.png", "Table 2b. Explanatory Variables — Static Setting, Fire & Response",
        V_HDR, V_COL, STATIC, figw=9.6)
-render("table2_data_sources.png", "Table 2. Data Sources",
+render("table2_data_sources.png", "Table 1. Data Sources",
        DATASRC_HDR, DATASRC_COL, DATASRC, figw=11.0,
        note="Modeling period 2005–2024; discharge/climate pulled from 2004 to seed antecedent windows.")
-render("table3_key_results.png", "Table 3. Key Results and Numbers",
+render("table3_key_results.png", "Table 4. Key Results and Numbers",
        KR_HDR, KR_COL, KR, figw=9.8)
-render("table4_model_summary.png", "Table 4. Model Summary",
-       MS_HDR, MS_COL, MS, figw=12.0)
+# few rows over a wide frame: keep the airier leading the old geometry gave this
+# table, or it reads as cramped once scaled to column width
+render("table4_model_summary.png", "Table 3. Model Summary",
+       MS_HDR, MS_COL, MS, figw=12.0, row_in=0.50)
+
+
+# ------------------------------------------------- key-results wording variant
+# Same numbers, same rows, same order. Only the wording differs: "baseline" ->
+# "reference"/"reference period" for the per-site threshold period, and "spike"
+# -> "extreme-event"/"extreme-day". Written to *_v2 so the originals are left
+# byte-identical and nothing downstream that points at them changes.
+KR_V2_SUBS = [
+    ("Extreme-event (spike) rate, baseline", "Extreme-event rate, reference period"),
+    ("× baseline",                            "× reference"),
+    ("Recovery — Spike Rate by Time Since Fire",
+     "Recovery — Extreme-Event Rate by Time Since Fire"),
+    ("Spike freq. vs.",                       "Extreme-event freq. vs."),
+    ("Spike-Day Classifier",                  "Extreme-Day Classifier"),
+]
+
+
+def _sub(x):
+    for a, b in KR_V2_SUBS:
+        x = x.replace(a, b)
+    return x
+
+
+KR_V2 = [(kind, _sub(payload) if kind == "group" else [_sub(str(c)) for c in payload])
+         for kind, payload in KR]
+assert len(KR_V2) == len(KR)
+
+# the longer wording needs a wider Metric column; 10.2 in keeps the min
+# inter-column clearance (56 px) on par with the original table's 60 px
+KR_COL_V2 = [(0.36, "l"), (0.19, "l"), (0.45, "l")]
+render("table3_key_results_v2.png", "Table 4. Key Results and Numbers",
+       KR_HDR, KR_COL_V2, KR_V2, figw=10.2)
 
 
 # ---------------------------------------------------------------- markdown + csv
@@ -290,15 +341,16 @@ def csv_table(fname, headers, rows, grouped):
 md = ["# Reference tables\n",
       "Numbers are computed from the pipeline outputs (see `Code/make_tables.py`); the styled",
       "PNG versions (`table*.png`) sit alongside this file.\n",
-      "## Table 1a. Explanatory Variables — Dynamic Predictors\n", md_table(V_HDR, DYNAMIC),
-      "\n## Table 1b. Explanatory Variables — Static Setting, Fire & Response\n", md_table(V_HDR, STATIC),
-      "\n## Table 2. Data Sources\n", md_table(DATASRC_HDR, DATASRC),
-      "\n## Table 3. Key Results and Numbers\n", md_table(KR_HDR, KR),
-      "\n## Table 4. Model Summary\n", md_table(MS_HDR, MS), ""]
+      "## Table 2a. Explanatory Variables — Dynamic Predictors\n", md_table(V_HDR, DYNAMIC),
+      "\n## Table 2b. Explanatory Variables — Static Setting, Fire & Response\n", md_table(V_HDR, STATIC),
+      "\n## Table 1. Data Sources\n", md_table(DATASRC_HDR, DATASRC),
+      "\n## Table 4. Key Results and Numbers\n", md_table(KR_HDR, KR),
+      "\n## Table 3. Model Summary\n", md_table(MS_HDR, MS), ""]
 (DOCS/"TABLES.md").write_text("\n".join(md))
 
 csv_table("table1_variables.csv", V_HDR, DYNAMIC+STATIC, grouped=True)
 csv_table("table2_data_sources.csv", DATASRC_HDR, DATASRC, grouped=False)
 csv_table("table3_key_results.csv", KR_HDR, KR, grouped=True)
+csv_table("table3_key_results_v2.csv", KR_HDR, KR_V2, grouped=True)
 csv_table("table4_model_summary.csv", MS_HDR, MS, grouped=False)
 print("wrote TABLES.md + CSVs")
