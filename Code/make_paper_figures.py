@@ -97,7 +97,12 @@ def fig1_map():
                       usecols=["STAID","LAT_GAGE","LNG_GAGE","DRAIN_SQKM"])
     bid["STAID"] = bid["STAID"].str.strip()
     burned = set(ev["GAGE_ID"].str.strip())
-    cont = set(pd.read_csv(CLEAN/"continuous_turbidity_daily.csv", dtype={"STAID":str})["STAID"].str.strip())
+    _src = CLEAN/"continuous_turbidity_daily.csv"          # gitignored intermediate
+    if _src.exists():
+        cont = set(pd.read_csv(_src, dtype={"STAID":str})["STAID"].str.strip())
+    else:  # fall back to the committed feature table (same 44 gages)
+        _of = pd.read_csv(CLEAN/"observation_features_turbidity.csv.gz", dtype={"GAGE_ID": str}, low_memory=False)
+        cont = set(_of.loc[_of["source"] == "continuous", "GAGE_ID"].str.strip())
     b = bid[bid["STAID"].isin(burned)].dropna(subset=["LAT_GAGE","LNG_GAGE"])
     c = b[b["STAID"].isin(cont)]
     # equal-area (Albers CONUS, EPSG:5070): states + gage points
@@ -118,7 +123,27 @@ def fig1_map():
     px, py = (xmax-xmin)*0.06, (ymax-ymin)*0.06
     ax.set_xlim(xmin-px, xmax+px); ax.set_ylim(ymin-py, ymax+py)
     cb = plt.colorbar(sc, ax=ax, shrink=0.75); cb.set_label("Log₁₀ Drainage Area (km²)")
-    ax.set_aspect("equal"); ax.axis("off")
+    ax.set_aspect("equal")
+    # latitude/longitude graticule (AGU requires lat/lon on maps). Lines are drawn
+    # in geographic coordinates and projected, so they curve correctly in Albers.
+    from pyproj import Transformer
+    to_aea = Transformer.from_crs(4326, 5070, always_xy=True)
+    xlo, xhi = ax.get_xlim(); ylo, yhi = ax.get_ylim()
+    for lon in range(-125, -99, 5):                       # meridians
+        lats = np.linspace(20, 55, 400); xs, ys = to_aea.transform(np.full_like(lats, lon), lats)
+        ax.plot(xs, ys, color="0.55", lw=0.5, ls=(0, (2, 2)), zorder=1)
+        xb = np.interp(ylo, ys, xs)
+        if xlo <= xb <= xhi:
+            ax.text(xb, ylo - (yhi-ylo)*0.012, f"{-lon}°W", ha="center", va="top", fontsize=8.5, color="0.3")
+    for lat in range(30, 51, 5):                          # parallels
+        lons = np.linspace(-140, -85, 600); xs, ys = to_aea.transform(lons, np.full_like(lons, lat))
+        ax.plot(xs, ys, color="0.55", lw=0.5, ls=(0, (2, 2)), zorder=1)
+        yl = np.interp(xlo, xs, ys)
+        if ylo <= yl <= yhi:
+            ax.text(xlo - (xhi-xlo)*0.012, yl, f"{lat}°N", ha="right", va="center", fontsize=8.5, color="0.3")
+    ax.set_xlim(xlo, xhi); ax.set_ylim(ylo, yhi)
+    ax.set_xticks([]); ax.set_yticks([])
+    for sp in ax.spines.values(): sp.set_color("0.6"); sp.set_linewidth(0.6)
     ax.set_title("Study Area: Burned Watersheds and Continuous-Sensor Gages")
     ax.legend(loc="lower left", framealpha=0.9, fontsize=9)
     fig.tight_layout(); fig.savefig(OUT/"fig1_study_area.png"); plt.close(fig)
