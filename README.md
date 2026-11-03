@@ -79,7 +79,7 @@ terms. MODIS NDVI accessed through Google Earth Engine.
 
 ## License & citation
 - **Code:** MIT (`LICENSE`). **Documentation, figures, and derived data tables:** CC BY 4.0.
-- Cite via `CITATION.cff`. **Zenodo DOI:** [10.5281/zenodo.21743615](https://doi.org/10.5281/zenodo.21743615) (all versions) · [10.5281/zenodo.21743616](https://doi.org/10.5281/zenodo.21743616) (this release).
+- Cite via `CITATION.cff`. **Zenodo DOI:** [10.5281/zenodo.21743615](https://doi.org/10.5281/zenodo.21743615) (all versions; resolves to the latest release).
 
 ## Acknowledgment
 Analysis code and repository documentation were developed with assistance from Anthropic's Claude.
